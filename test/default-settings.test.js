@@ -33,3 +33,32 @@ test('profile defaults survive restart, are isolated by profile, and require an 
   assert.equal((await request('PUT', 'x'.repeat(32769))).status, 413)
   assert.deepEqual((await request('GET')).value, settings)
 })
+
+test('carrier-admitted peer bypasses fallback admit while still enforcing owner and liveness', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'bdt-defaults-peer-'))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  const failAdmit = () => { throw new Error('fallback admit should not run when carrier supplies peer') }
+  const handler = createDefaultSettingsHandler(dir, failAdmit)
+  async function call(method, peer, body) {
+    const req = Object.assign(Readable.from(body ? [Buffer.from(body)] : []), { method, headers: { 'content-type': 'application/json' } })
+    const res = {
+      setHeader() {}, writeHead(status) { this.status = status }, end(json) { this.value = JSON.parse(json) },
+    }
+    await handler(req, res, peer)
+    return res
+  }
+  const ownerPeer = { principal: { kind: 'owner' }, signal: new AbortController().signal }
+  const guestPeer = { principal: { kind: 'guest' }, signal: new AbortController().signal }
+  const aborted = new AbortController()
+  aborted.abort()
+  const expiredPeer = { principal: { kind: 'owner' }, signal: aborted.signal }
+
+  assert.equal((await call('GET', guestPeer)).status, 403)
+  assert.equal((await call('GET', expiredPeer)).status, 401)
+  const initial = await call('GET', ownerPeer)
+  assert.equal(initial.status, 200)
+  assert.equal(initial.value, null)
+  const saved = { enabled: true }
+  assert.equal((await call('PUT', ownerPeer, JSON.stringify(saved))).status, 200)
+  assert.deepEqual((await call('GET', ownerPeer)).value, saved)
+})

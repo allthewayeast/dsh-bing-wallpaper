@@ -6,17 +6,17 @@ const MAX_BYTES = 32 * 1024
 
 export function createDefaultSettingsHandler(profileDir, admit) {
   const file = profileDir && join(profileDir, 'bing-daily-theme.defaults.json')
-  return async (req, res) => {
+  return async (req, res, peer) => {
     const reply = (status, value) => {
       res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff' })
       res.end(JSON.stringify(value))
     }
     try {
-      const admission = admit(req)
+      const admission = peer ? { peer } : admit(req)
       if ('rejection' in admission) return reply(admission.rejection, null)
-      const { peer } = admission
-      if (peer.signal.aborted) return reply(401, null)
-      if (peer.principal.kind !== 'owner') return reply(403, null)
+      const { peer: admitted } = admission
+      if (admitted.signal.aborted) return reply(401, null)
+      if (admitted.principal.kind !== 'owner') return reply(403, null)
       if (!file) return reply(503, null)
       if (req.method === 'GET') {
         try { return reply(200, JSON.parse(await readFile(file, 'utf8'))) }
@@ -44,7 +44,7 @@ export function createDefaultSettingsHandler(profileDir, admit) {
       const temporary = file + '.' + randomUUID()
       try {
         await writeFile(temporary, JSON.stringify(settings), { mode: 0o600, flag: 'wx' })
-        if (peer.signal.aborted) return reply(401, null)
+        if (admitted.signal.aborted) return reply(401, null)
         await rename(temporary, file)
       } finally { await rm(temporary, { force: true }) }
       return reply(200, settings)

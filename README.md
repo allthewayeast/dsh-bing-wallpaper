@@ -18,7 +18,7 @@ Daily Bing wallpapers, image-derived theme colours, and automatic light/dark app
 
 ## Installation
 
-Requires DSH `>=0.2.2-rc.4 <0.3.0`.
+Requires DSH `>=0.2.2-rc.4`.
 
 In DSH’s plugin manager, install **`@nzlov/dsh-bing-wallpaper`**, or ask the DSH agent to install that npm bundle. The npm package is prebuilt; no manual build is needed. Installation affects all sessions in the current profile.
 

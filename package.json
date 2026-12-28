@@ -1,6 +1,6 @@
 {
   "name": "@nzlov/dsh-bing-wallpaper",
-  "version": "1.13.2",
+  "version": "1.14.0",
   "type": "module",
   "description": "Daily Bing wallpaper, image-derived theme colours and automatic day/night appearance for DSH Web.",
   "author": "nzlov",
@@ -14,7 +14,7 @@
     "registry": "https://registry.npmjs.org/"
   },
   "engines": {
-    "dsh": ">=0.2.2-rc.4 <0.3.0"
+    "dsh": ">=0.2.2-rc.4"
   },
   "exports": {
     ".": "./dist/server/index.js",

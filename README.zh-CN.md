@@ -18,7 +18,7 @@
 
 ## 安装
 
-需要 DSH `>=0.2.2-rc.4 <0.3.0`。
+需要 DSH `>=0.2.2-rc.4`。
 
 在 DSH 插件管理中安装 **`@nzlov/dsh-bing-wallpaper`**，或让 DSH Agent 安装该 npm bundle。npm 包已预构建，无需手动构建。安装会影响当前 profile 的所有会话。
 
